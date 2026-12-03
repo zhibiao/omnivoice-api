@@ -2092,6 +2092,7 @@ class OmniVoice(PreTrainedModel):
         load_asr = kwargs.pop("load_asr", False)
         asr_model_name = kwargs.pop("asr_model_name", None)
         asr_device = kwargs.pop("asr_device", None)
+        use_kernels = kwargs.pop("use_kernels", False)
 
         # Suppress noisy INFO logs from transformers/huggingface_hub during loading
         _prev_disable = logging.root.manager.disable
@@ -2101,7 +2102,12 @@ class OmniVoice(PreTrainedModel):
             # Resolve to local path first; download only if not already cached
             resolved_path = _resolve_model_path(pretrained_model_name_or_path)
 
-            model = super().from_pretrained(resolved_path, *args, **kwargs)
+            model = super().from_pretrained(
+                resolved_path,
+                *args,
+                use_kernels=use_kernels,
+                **kwargs,
+            )
 
             if not train_mode:
                 model.text_tokenizer = AutoTokenizer.from_pretrained(resolved_path)
@@ -2119,7 +2125,9 @@ class OmniVoice(PreTrainedModel):
                     "cpu" if str(model.device).startswith("mps") else model.device
                 )
                 model.audio_tokenizer = HiggsAudioV2TokenizerModel.from_pretrained(
-                    audio_tokenizer_path, device_map=tokenizer_device
+                    audio_tokenizer_path,
+                    device_map=tokenizer_device,
+                    use_kernels=use_kernels,
                 )
                 model.feature_extractor = AutoFeatureExtractor.from_pretrained(
                     audio_tokenizer_path

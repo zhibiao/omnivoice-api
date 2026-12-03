@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 allow-direct-references = true
 
 [project]
-name = "omnivoice-openai"
+name = "omnivoice-api"
 version = "1.0.0"
 description = "Standalone OmniVoice OpenAI-compatible text-to-speech service"
 readme = "README.md"

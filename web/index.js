@@ -52,6 +52,11 @@
       var res = await api('/health');
       var h = await res.json();
       $('status-device').textContent = 'GPU: ' + (h.device || '-');
+      var flashinfer = $('status-flashinfer');
+      flashinfer.textContent = 'FlashInfer: ' + (h.flashinfer ? 'on' : 'off');
+      flashinfer.className = 'px-2 py-1 rounded ' +
+        (h.flashinfer ? 'bg-green-100 text-green-700' : 'bg-light text-secondary');
+      flashinfer.title = h.flashinfer ? 'FlashInfer backend enabled' : 'FlashInfer backend disabled';
       $('status-compile').textContent = 'compile: ' + (h.compile || '-');
       $('status-numstep').textContent = 'num_step: ' + h.num_step_default;
       $('status-gpu').textContent = 'Memory: ' + (h.gpu ? h.gpu.free_gb + ' / ' + h.gpu.total_gb + ' GB free' : '-');
@@ -60,6 +65,7 @@
       dot.className = 'w-2.5 h-2.5 rounded-full ' + (h.gpu && h.gpu.free_gb < 1.0 ? 'bg-amber-400' : 'bg-green-500');
       dot.title = 'Service healthy';
     } catch (e) {
+      $('status-flashinfer').textContent = 'FlashInfer: —';
       $('status-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
       $('status-dot').title = 'Service unavailable: ' + e.message;
     }

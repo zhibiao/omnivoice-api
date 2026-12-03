@@ -538,10 +538,10 @@ def parse_args() -> argparse.Namespace:
                    help="torch.compile mode for the LLM backbone (default: dynamic)")
     p.add_argument(
         "--flashinfer",
-        default="off",
+        default="auto",
         choices=["auto", "on", "off"],
         help="FlashInfer backend: auto enables it when installed, on requires it, "
-        "off uses the torch.compile path (default: off).",
+        "off uses the torch.compile path (default: auto).",
     )
     p.add_argument("--num-step", type=int, default=32, dest="num_step", help="default diffusion steps (16 or 32)")
     p.add_argument("--format", default="wav", choices=list(SUPPORTED_FORMATS), help="default response format")
