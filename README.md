@@ -14,6 +14,7 @@ Standalone OmniVoice text-to-speech service with an OpenAI-compatible API.
 
 ```bash
 uv sync
+source .venv/bin/activate
 ```
 
 Optional FlashInfer support:
@@ -38,7 +39,7 @@ Supported audio formats: `wav`, `flac`, `mp3`, and `ogg`.
 Create or rebuild one voice prompt:
 
 ```bash
-.venv/bin/python omnivoice_cli.py create-prompt \
+omnivoice-cli create-prompt \
   --model models/OmniVoice \
   --voice-id nana \
   --ref-audio assets/nana.wav \
@@ -51,7 +52,7 @@ Create or rebuild one voice prompt:
 `--ref-text` accepts either an existing `.txt` file or literal text:
 
 ```bash
-.venv/bin/python omnivoice_cli.py create-prompt \
+omnivoice-cli create-prompt \
   --voice-id nana \
   --ref-audio assets/nana.wav \
   --ref-text "Reference transcript." \
@@ -74,14 +75,13 @@ The server loads `voices/*.pt` only and does not read files from `assets/`.
 ## Start the server
 
 ```bash
-.venv/bin/python omnivoice_server.py \
-  --flashinfer off \
-  --compile dynamic \
+omnivoice-server \
   --port 8003
 ```
 
-The default backend is fp16 with `torch.compile(model.llm, dynamic=True)`.
-Use `--flashinfer on` only on a supported GPU with FlashInfer installed.
+The default backend uses `--flashinfer auto`, which enables FlashInfer when
+installed and falls back to `torch.compile(model.llm, dynamic=True)`
+otherwise. Use `--flashinfer on` to require FlashInfer.
 
 Open the web interface:
 
@@ -157,7 +157,7 @@ response.write_to_file("output.wav")
 Create with a saved prompt:
 
 ```bash
-.venv/bin/python omnivoice_cli.py clone \
+omnivoice-cli clone \
   --text "Hello, this is OmniVoice." \
   --output output.wav \
   --voice-id nana \
@@ -199,7 +199,7 @@ docker build --build-arg INSTALL_FLASHINFER=true -t omnivoice-openai .
 | `--model` | `models/OmniVoice` | Model path or Hugging Face repo ID |
 | `--device` | `cuda:0` | CUDA device |
 | `--num-step` | `32` | Default generation steps |
-| `--flashinfer` | `off` | `auto`, `on`, or `off` |
+| `--flashinfer` | `auto` | `auto`, `on`, or `off` |
 | `--voices-dir` | `voices` | Voice prompt directory |
 | `--default-voice` | `nana` | Default voice |
 | `--api-key` | empty | Optional bearer token |
