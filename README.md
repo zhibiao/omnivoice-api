@@ -30,8 +30,8 @@ as a `.txt` file or as literal text:
 
 ```text
 assets/
-├── nana.wav
-└── nana.txt
+├── xiao_zhi.wav
+└── xiao_zhi.txt
 ```
 
 Supported audio formats: `wav`, `flac`, `mp3`, and `ogg`.
@@ -41,9 +41,9 @@ Create or rebuild one voice prompt:
 ```bash
 omnivoice-cli create-prompt \
   --model models/OmniVoice \
-  --voice-id nana \
-  --ref-audio assets/nana.wav \
-  --ref-text assets/nana.txt \
+  --voice-id xiao_zhi \
+  --ref-audio assets/xiao_zhi.wav \
+  --ref-text assets/xiao_zhi.txt \
   --voices-dir voices \
   --device cuda:0 \
   --dtype float16
@@ -53,17 +53,17 @@ omnivoice-cli create-prompt \
 
 ```bash
 omnivoice-cli create-prompt \
-  --voice-id nana \
-  --ref-audio assets/nana.wav \
+  --voice-id xiao_zhi \
+  --ref-audio assets/xiao_zhi.wav \
   --ref-text "Reference transcript." \
   --voices-dir voices
 ```
 
-For `assets/nana.wav` and `assets/nana.txt`, this creates:
+For `assets/xiao_zhi.wav` and `assets/xiao_zhi.txt`, this creates:
 
 ```text
 voices/
-└── nana.pt
+└── xiao_zhi.pt
 ```
 
 Use `--device cpu --dtype float32` when preparing prompts without a GPU.
@@ -105,7 +105,7 @@ curl -X POST http://127.0.0.1:8003/v1/audio/speech \
   -d '{
     "model": "omnivoice",
     "input": "Hello, this is OmniVoice.",
-    "voice": "nana",
+    "voice": "xiao_zhi",
     "response_format": "wav",
     "num_step": 32
   }' \
@@ -126,7 +126,7 @@ Request fields:
 | Field | Default | Description |
 | --- | --- | --- |
 | `input` | required | Text to synthesize |
-| `voice` | `nana` | Voice preset name |
+| `voice` | `xiao_zhi` | Voice preset name |
 | `response_format` | `wav` | `wav` or `pcm` |
 | `speed` | `1.0` | Speed from `0.25` to `4.0` |
 | `num_step` | `32` | Generation steps from `4` to `64` |
@@ -145,7 +145,7 @@ client = OpenAI(
 
 response = client.audio.speech.create(
     model="omnivoice",
-    voice="nana",
+    voice="xiao_zhi",
     input="Hello from the OpenAI SDK.",
     response_format="wav",
 )
@@ -160,12 +160,12 @@ Create with a saved prompt:
 omnivoice-cli clone \
   --text "Hello, this is OmniVoice." \
   --output output.wav \
-  --voice-id nana \
+  --voice-id xiao_zhi \
   --language English \
   --num_step 32
 ```
 
-Use `--ref_audio assets/nana.wav --ref_text "Reference transcript."` instead
+Use `--ref_audio assets/xiao_zhi.wav --ref_text "Reference transcript."` instead
 of `--voice-id` to clone directly from reference files. Use `--prompt` to
 load a specific prompt path.
 
@@ -201,5 +201,5 @@ docker build --build-arg INSTALL_FLASHINFER=true -t omnivoice-openai .
 | `--num-step` | `32` | Default generation steps |
 | `--flashinfer` | `auto` | `auto`, `on`, or `off` |
 | `--voices-dir` | `voices` | Voice prompt directory |
-| `--default-voice` | `nana` | Default voice |
+| `--default-voice` | `xiao_zhi` | Default voice |
 | `--api-key` | empty | Optional bearer token |

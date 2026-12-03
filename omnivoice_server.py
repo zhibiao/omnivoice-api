@@ -556,7 +556,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--default-voice",
-        default="nana",
+        default="xiao_zhi",
         dest="default_voice",
         help="default preset name used when /v1/audio/speech omits voice",
     )
