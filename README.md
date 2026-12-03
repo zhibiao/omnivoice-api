@@ -83,6 +83,11 @@ The default backend uses `--flashinfer auto`, which enables FlashInfer when
 installed and falls back to `torch.compile(model.llm, dynamic=True)`
 otherwise. Use `--flashinfer on` to require FlashInfer.
 
+The server uses `float16` by default. Pass `--dtype bfloat16` or
+`--dtype float32` to select another model precision. FlashInfer requires
+`float16` or `bfloat16`; with `float32`, it falls back to standard attention
+unless `--flashinfer on` is specified.
+
 Open the web interface:
 
 ```text
@@ -198,6 +203,7 @@ docker build --build-arg INSTALL_FLASHINFER=true -t omnivoice-openai .
 | `--port` | `8003` | Listen port |
 | `--model` | `models/OmniVoice` | Model path or Hugging Face repo ID |
 | `--device` | `cuda:0` | CUDA device |
+| `--dtype` | `float16` | `float16`, `bfloat16`, or `float32` |
 | `--num-step` | `32` | Default generation steps |
 | `--flashinfer` | `auto` | `auto`, `on`, or `off` |
 | `--voices-dir` | `voices` | Voice prompt directory |

@@ -240,10 +240,11 @@ class Engine:
 
         self.args = args
         self.device = args.device
-        LOG.info("loading model from %s on %s (float16) ...", args.model, args.device)
+        self.dtype = getattr(torch, args.dtype)
+        LOG.info("loading model from %s on %s (%s) ...", args.model, args.device, args.dtype)
         t0 = time.perf_counter()
         self.model = _OMNIVOICE.from_pretrained(
-            args.model, device_map=args.device, dtype=torch.float16, load_asr=False
+            args.model, device_map=self.device, dtype=self.dtype, load_asr=False
         )
         self.model.eval()
         LOG.info("model loaded in %.1fs", time.perf_counter() - t0)
@@ -272,6 +273,16 @@ class Engine:
     def _enable_flashinfer(self) -> bool:
         mode = self.args.flashinfer
         if mode == "off":
+            return False
+        if self.dtype == torch.float32:
+            if mode == "on":
+                raise RuntimeError(
+                    "--flashinfer on requires --dtype float16 or bfloat16"
+                )
+            LOG.warning(
+                "FlashInfer supports float16/bfloat16 only; "
+                "using standard attention with float32"
+            )
             return False
 
         try:
@@ -335,7 +346,7 @@ class Engine:
         return {
             "status": "ok",
             "device": self.device,
-            "dtype": "float16",
+            "dtype": self.args.dtype,
             "backend": self.backend,
             "flashinfer": self.flashinfer,
             "compile": self.compile_mode,
@@ -528,12 +539,18 @@ if WEB_DIR.is_dir():
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="OmniVoice OpenAI-compatible TTS server "
-        "(GPU, fp16, torch.compile, voice cloning)"
+        "(GPU, FP16/BF16/FP32, torch.compile, voice cloning)"
     )
     p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--port", type=int, default=8003)
     p.add_argument("--model", default=DEFAULT_MODEL, help="checkpoint path or HF repo id")
     p.add_argument("--device", default="cuda:0", help="cuda / cuda:N (CPU is not supported)")
+    p.add_argument(
+        "--dtype",
+        default="float16",
+        choices=["float16", "bfloat16", "float32"],
+        help="model dtype (default: float16)",
+    )
     p.add_argument("--compile", default="dynamic", choices=["off", "dynamic", "static"],
                    help="torch.compile mode for the LLM backbone (default: dynamic)")
     p.add_argument(
@@ -596,9 +613,10 @@ def main() -> None:
     GPU_SEM = asyncio.Semaphore(1)
 
     LOG.info(
-        "ready in %.1fs | device=%s dtype=float16 backend=%s num_step=%d format=%s presets=%d default=%s",
+        "ready in %.1fs | device=%s dtype=%s backend=%s num_step=%d format=%s presets=%d default=%s",
         time.time() - STARTED,
         args.device,
+        args.dtype,
         ENGINE.backend,
         args.num_step,
         args.format,
